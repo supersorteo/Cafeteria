@@ -4,6 +4,8 @@ const PRIMARY = { nocturna: '#C79A5B', fresca: '#2340E0', editorial: '#34503A' }
 const BACKGROUND = { nocturna: '#17101C', fresca: '#F6F9FF', editorial: '#ECEAE5' };
 const LEGACY_PRIMARY = ['#e4572e', '#ff5c39'];
 const HEX = /^#[0-9a-f]{6}$/i;
+const PUBLIC_HOST = process.env.PUBLIC_HOST || process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const ALLOWED_HOSTS = new Set([PUBLIC_HOST, process.env.VERCEL_URL].filter(Boolean).map(host => host.toLowerCase()));
 
 const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const first = value => (Array.isArray(value) ? value[0] : value);
@@ -43,7 +45,10 @@ function monogramSvg(name, color) {
 }
 
 async function fallbackPage(res, origin) {
-  const response = await fetch(`${origin}/index.html`);
+  const response = await fetch(`${origin}/index.html`, { redirect: 'manual' });
+  if (!response.ok) {
+    return res.status(502).send('');
+  }
   res.status(200).setHeader('content-type', 'text/html; charset=utf-8');
   res.setHeader('cache-control', 'public, s-maxage=60');
   res.send(await response.text());
@@ -52,7 +57,11 @@ async function fallbackPage(res, origin) {
 module.exports = async function handler(req, res) {
   const slug = String(first(req.query.slug) || '').toLowerCase();
   const kind = first(req.query.kind) || 'page';
-  const host = first(req.headers['x-forwarded-host']) || req.headers.host;
+  const requested = String(first(req.headers['x-forwarded-host']) || req.headers.host || '').toLowerCase();
+  const host = ALLOWED_HOSTS.has(requested) ? requested : PUBLIC_HOST;
+  if (!host) {
+    return res.status(500).send('');
+  }
   const origin = `https://${host}`;
 
   if (!SLUG.test(slug)) {
