@@ -1,6 +1,7 @@
 @import './styles/tokens.css';
 @import './styles/motion.css';
 @import './styles/components.css';
+@import './styles/template-fonts.css';
 
 @tailwind base;
 @tailwind components;

@@ -40,7 +40,7 @@ describe('PublicSite', () => {
 
   it('should show the default logo in the header and the business logo once it uploads one', async () => {
     const withoutLogo = html(await render(makeSite()));
-    expect(withoutLogo.querySelector('nav app-brand-mark img')?.getAttribute('src')).toBe('/logos/icon-192.png');
+    expect(withoutLogo.querySelector('nav app-brand-mark img')?.getAttribute('src')).toMatch(/^data:image\/svg\+xml,/);
 
     const withLogo = html(await render(makeSite({ logoUrl: '/media/logo-1' })));
     expect(withLogo.querySelector('nav app-brand-mark img')?.getAttribute('src')).toBe('/media/logo-1');

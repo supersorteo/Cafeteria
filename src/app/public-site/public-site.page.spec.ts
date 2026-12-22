@@ -47,7 +47,18 @@ describe('PublicSitePage', () => {
 
     expect(text()).not.toContain('Cargando');
     expect((harness.routeNativeElement as HTMLElement).querySelector('h1')?.textContent).toContain('Donde la noche');
-    expect(document.title).toBe('Café Demo — Reservas por WhatsApp');
+    expect(document.title).toBe('Café Demo');
+  });
+
+  it('should present the business identity in the tab, icon and install metadata', async () => {
+    await harness.navigateByUrl('/cafe-demo');
+    http.expectOne(api('cafe-demo')).flush(makeSite());
+    harness.detectChanges();
+
+    expect(document.title).toBe('Café Demo');
+    expect(document.head.querySelector('link[rel="icon"]')?.getAttribute('href')).toMatch(/^data:image\/svg\+xml,/);
+    expect(document.head.querySelector('link[rel="manifest"]')?.getAttribute('href')).toBe('/site-manifest/cafe-demo');
+    expect(document.head.querySelector('meta[name="apple-mobile-web-app-title"]')?.getAttribute('content')).toBe('Café Demo');
   });
 
   it('should show not found for a 404 and not the generic error', async () => {

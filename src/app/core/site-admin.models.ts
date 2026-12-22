@@ -56,6 +56,7 @@ export interface SiteSettingsDetail {
   whatsappColor?: string | null;
   marqueeColor?: string | null;
   fontFamily?: string | null;
+  template?: string | null;
   heroTitle: string | null;
   heroDescription: string | null;
   aboutText: string | null;

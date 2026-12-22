@@ -1,0 +1,268 @@
+<div class="nx">
+@if (table(); as number) {
+  <p class="nx-table" role="status" data-table-pill>Mesa {{ number }} · ¡Bienvenido!</p>
+}
+
+<nav class="nx-nav site-nav" [class.scrolled]="scrolled()">
+  <div class="nx-nav-bar">
+    <a href="#inicio" (click)="scrollTo($event)" class="nx-brand">
+      <app-brand-mark [src]="site().logoUrl" [alt]="'Logo de ' + site().name" [size]="36" [fallbackName]="site().name" [fallbackColor]="palette().primaryColor" />
+      <span class="nx-brand-name">{{ site().name }}@if (site().descriptor) {&ngsp;<small>{{ site().descriptor }}</small>}</span>
+    </a>
+    <div class="nx-links">
+      @if (showAbout()) { <a href="#nosotros" (click)="scrollTo($event)">Nosotros</a> }
+      <a href="#menu" (click)="scrollTo($event)">La carta</a>
+      @if (activeCoupons().length > 0) { <a href="#cupones" (click)="scrollTo($event)">Cupones</a> }
+      @if (showAmbience()) { <a href="#galeria" (click)="scrollTo($event)">Ambiente</a> }
+      <a href="#contacto" (click)="scrollTo($event)">Contacto</a>
+    </div>
+    @if (site().reservationsEnabled) {
+      <a href="#reservas" (click)="openReservation($event)" class="nx-cta">Reservar</a>
+    }
+  </div>
+</nav>
+
+<header id="inicio" class="nx-hero" [class.has-image]="!!site().hero.imageUrl" [class.has-strip]="!!site().hero.imageUrl && heroCards().length > 0">
+  @if (site().hero.imageUrl; as heroImage) {
+    <img class="nx-hero-img" [src]="heroImage" [alt]="site().name" fetchpriority="high">
+  }
+  <div class="nx-hero-shade" aria-hidden="true"></div>
+  <div class="nx-hero-inner">
+    <div class="nx-hero-copy">
+      @if (site().tagline) {
+        <p class="nx-tagline">{{ site().tagline }}</p>
+      }
+      <h1 class="nx-title">
+        @for (part of heroTitleParts(); track $index) {
+          @if (part.lineBreak) {
+            <br>
+          } @else if (part.emphasis) {
+            <em>{{ part.text }}</em>
+          } @else {{{ part.text }}}
+        }
+      </h1>
+    </div>
+    <div class="nx-hero-side">
+      @if (site().hero.description) {
+        <p class="nx-lead">{{ site().hero.description }}</p>
+      }
+      <div class="nx-actions">
+        <a href="#menu" (click)="scrollTo($event)" class="nx-btn nx-btn-solid">Ver la carta</a>
+        @if (site().reservationsEnabled) {
+          <a href="#reservas" (click)="openReservation($event)" class="nx-btn nx-btn-line">Reservar por WhatsApp</a>
+        }
+      </div>
+    </div>
+  </div>
+  @if (site().hero.imageUrl && site().hero.caption) {
+    <p class="nx-caption hero-image-caption">{{ site().hero.caption }}</p>
+  }
+  @if (site().hero.imageUrl && heroCards().length > 0) {
+    <div class="nx-strip" aria-hidden="true">
+      @for (card of heroCards(); track card) {
+        <img [src]="card" alt="" loading="lazy">
+      }
+    </div>
+  }
+</header>
+
+@if (marqueeLoop()) {
+  <div class="nx-marquee marquee-track-wrap">
+    <div class="nx-marquee-track marquee-track">
+      <span aria-hidden="true">{{ marqueeLoop() }}</span>
+      <span aria-hidden="true">{{ marqueeLoop() }}</span>
+    </div>
+  </div>
+}
+
+@if (showAbout()) {
+  <section id="nosotros" class="nx-section nx-about" [class.has-images]="site().about.imageUrls.length > 0">
+    <div class="nx-wrap nx-about-grid">
+      <div class="nx-about-copy">
+        @if (site().about.title) {
+          <h2 class="nx-h2">
+            @for (part of aboutTitleParts(); track $index) {
+              @if (part.lineBreak) {
+                <br>
+              } @else if (part.emphasis) {
+                <em>{{ part.text }}</em>
+              } @else {{{ part.text }}}
+            }
+          </h2>
+        }
+        @if (site().about.text) {
+          <p class="nx-story">{{ site().about.text }}</p>
+        }
+        @if (site().stats.length > 0) {
+          <dl class="nx-stats">
+            @for (stat of site().stats; track $index) {
+              <div>
+                <dt [appCountUp]="stat.value"></dt>
+                <dd>{{ stat.label }}</dd>
+              </div>
+            }
+          </dl>
+        }
+      </div>
+      @if (site().about.imageUrls.length > 0) {
+        <div class="nx-about-art story-gallery" [attr.data-count]="site().about.imageUrls.length">
+          @for (url of site().about.imageUrls; track $index) {
+            <img [src]="url" [alt]="site().name" loading="lazy">
+          }
+        </div>
+      }
+    </div>
+  </section>
+}
+
+<section id="menu" class="nx-section nx-menu">
+  <div class="nx-wrap">
+    <h2 class="nx-h2 nx-menu-title">La carta</h2>
+    @if (activeCategory(); as active) {
+      <div class="nx-menu-grid">
+        <div class="nx-rail">
+          @for (category of visibleCategories(); track category.id) {
+            <button type="button" class="nx-cat" [class.active]="active.id === category.id"
+                    [attr.aria-pressed]="active.id === category.id"
+                    (click)="selectedCategoryId.set(category.id)">{{ category.name }}</button>
+          }
+        </div>
+        <div class="nx-list">
+          @for (item of active.items; track item.id) {
+            <article class="nx-item" data-menu-item>
+              @if (item.imageUrl) {
+                <img class="nx-thumb" [src]="item.imageUrl" [alt]="item.name" loading="lazy">
+              }
+              <div class="nx-item-body">
+                <div class="nx-item-line">
+                  <h3>{{ item.name }}</h3>
+                  @if (item.tag) { <span class="nx-tag">{{ item.tag }}</span> }
+                  <span class="nx-leader" aria-hidden="true"></span>
+                  <span class="nx-price">{{ formatPrice(item.price) }}</span>
+                </div>
+                @if (item.description) {
+                  <p class="nx-item-desc">{{ item.description }}</p>
+                }
+                @if (item.ingredients?.length) {
+                  <p class="nx-item-ing">{{ item.ingredients?.join(' · ') }}</p>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    } @else {
+      <p class="nx-empty">La carta se está preparando. Vuelve pronto o escríbenos por WhatsApp.</p>
+    }
+  </div>
+</section>
+
+@if (activeCoupons().length > 0) {
+  <section id="cupones" class="nx-section nx-coupons">
+    <div class="nx-wrap">
+      <h2 class="nx-h2">Cupones</h2>
+      <p class="nx-sub">Presenta tu código al momento de realizar tu compra.</p>
+      <div class="nx-coupon-grid">
+        @for (coupon of activeCoupons(); track coupon.id) {
+          <article class="nx-coupon" data-coupon [class.is-featured]="coupon.featured">
+            <p class="nx-coupon-type">{{ coupon.type }}@if (coupon.featured) { · Destacado }</p>
+            <h3>{{ coupon.title }}</h3>
+            <p class="nx-coupon-benefit">{{ coupon.benefit }}</p>
+            <div class="nx-coupon-code"><span>Código</span><strong>{{ coupon.code }}</strong></div>
+            @if (coupon.validity) { <p class="nx-coupon-meta">{{ coupon.validity }}</p> }
+            @if (coupon.schedule) { <p class="nx-coupon-meta">{{ coupon.schedule }}</p> }
+            @if (coupon.remaining !== null) { <p class="nx-coupon-meta">Quedan {{ coupon.remaining }}</p> }
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+@if (showAmbience()) {
+  <section id="galeria" class="nx-section nx-ambience">
+    <div class="nx-wrap">
+      <h2 class="nx-h2">El ambiente</h2>
+      @if (site().spaces.length > 0) {
+        <div class="nx-spaces" data-spaces>
+          @for (space of site().spaces; track $index) {
+            <article class="nx-space" [class.no-image]="!space.imageUrl" data-space>
+              @if (space.imageUrl) {
+                <img class="atmosphere-image" [src]="space.imageUrl" [alt]="space.name" loading="lazy">
+              }
+              <div class="nx-space-body">
+                <h3>{{ space.name }}</h3>
+                @if (space.description) { <p>{{ space.description }}</p> }
+                @if (space.bookable && site().reservationsEnabled) {
+                  <button type="button" class="nx-space-reserve space-reserve" (click)="reserveSpace(space.name)">Reservar aquí</button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+      @if (site().gallery.length > 0) {
+        <div class="nx-gallery atmosphere-gallery" [class.with-spaces]="site().spaces.length > 0">
+          @for (image of site().gallery; track $index; let index = $index) {
+            <button type="button" class="nx-gallery-item" (click)="lightbox.set(index)" [attr.aria-label]="'Ampliar foto ' + (index + 1)">
+              <img class="atmosphere-image" [src]="image.url" [alt]="image.alt || site().name" loading="lazy">
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </section>
+}
+
+<section id="reservas" class="nx-section nx-book">
+  <div class="nx-wrap nx-book-inner">
+    <h2 class="nx-h2">Aparta tu lugar<br><em>por WhatsApp</em></h2>
+    @if (site().reservationsEnabled) {
+      <p class="nx-sub">Elige fecha, hora y personas, y te abriremos WhatsApp con tu reserva lista para enviar. {{ site().name }} te confirmará por ese mismo chat.</p>
+      <button id="reservaOpen" type="button" class="nx-btn nx-btn-solid nx-btn-lg" (click)="openReservation()">Reservar mi mesa</button>
+      <p class="nx-fine">La reserva queda pendiente hasta que el negocio la confirme.</p>
+    } @else {
+      <p class="nx-sub" data-reservations-off>Las reservas no están disponibles por ahora.</p>
+    }
+  </div>
+</section>
+
+<footer id="contacto" class="nx-footer">
+  <div class="nx-wrap nx-footer-grid">
+    <div>
+      <p class="nx-footer-name">{{ site().name }}@if (site().descriptor) {&ngsp;<small>{{ site().descriptor }}</small>}</p>
+      @if (site().footerText) { <p class="nx-footer-text">{{ site().footerText }}</p> }
+    </div>
+    @if (site().contact.schedule) {
+      <div>
+        <p class="nx-footer-label">Horarios</p>
+        <p class="nx-footer-text pre">{{ site().contact.schedule }}</p>
+      </div>
+    }
+    <div>
+      <p class="nx-footer-label">Contacto</p>
+      <p class="nx-footer-text">
+        @if (site().contact.address) { {{ site().contact.address }}<br> }
+        @if (site().contact.phone) { {{ site().contact.phone }} }
+        @if (site().contact.phone && mailLink()) { · }
+        @if (mailLink(); as mail) { <a [href]="mail">{{ site().contact.email }}</a> }
+      </p>
+      <a id="waFooter" [href]="whatsappUrl('Hola, quisiera información sobre ' + displayName() + '.')" target="_blank" rel="noopener" class="nx-wa">Escríbenos por WhatsApp</a>
+    </div>
+  </div>
+  <p class="nx-copy">© {{ year }} {{ displayName() }}. Todos los derechos reservados. · <a id="adminAccess" href="/auth/login">Acceso para negocios</a></p>
+</footer>
+
+@if (site().reservationsEnabled) {
+  <a id="waFloat" [href]="whatsappUrl('Hola, quisiera hacer una reserva en ' + displayName() + '.')" target="_blank" rel="noopener" class="nx-float" aria-label="Reservar por WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.1 3.2 5.1 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2"/></svg>
+  </a>
+}
+
+@if (reservationOpen()) {
+  <app-reservation-dialog [site]="site()" [table]="table()" [area]="reserveArea()" (closed)="closeReservation()" />
+}
+@if (lightbox() !== null) {
+  <app-site-lightbox [images]="site().gallery" [start]="lightbox()!" [name]="site().name" (closed)="lightbox.set(null)" />
+}
+</div>

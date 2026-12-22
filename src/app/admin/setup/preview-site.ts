@@ -29,6 +29,7 @@ export function buildPreviewSite(saved: SiteSettingsDetail, draft: SiteDraft, im
     currency: draft.currency,
     locale: draft.locale,
     timezone: draft.timezone || saved.timezone,
+    template: draft.template,
     theme: {
       primaryColor: color(draft.primaryColor, saved.primaryColor),
       accentColor: color(draft.accentColor, saved.accentColor),

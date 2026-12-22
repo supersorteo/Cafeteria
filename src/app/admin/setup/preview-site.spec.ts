@@ -1,7 +1,7 @@
 import { NonNullableFormBuilder } from '@angular/forms';
 import { TestBed } from '@angular/core/testing';
 import { makeSettings } from '../../testing/site-admin.fixture';
-import { applySettings, createSiteForm, newSpace } from '../site/site-form';
+import { applySettings, createSiteForm, newSpace, toPayload } from '../site/site-form';
 import { DEFAULT_BRAND_STYLE } from '../../core/site-branding';
 import { buildPreviewSite } from './preview-site';
 
@@ -36,6 +36,21 @@ describe('buildPreviewSite', () => {
     expect(site.spaces).toEqual([{ name: 'Terraza', description: 'Aire libre', imageUrl: null, bookable: true }]);
     expect(site.reservation).toEqual({ areas: ['Terraza'], partySizes: ['2', '4'] });
     expect(site.contact.whatsappNumber).toBe('59899111222');
+  });
+
+  it('should carry the chosen template into the preview and default to terraza', () => {
+    expect(buildPreviewSite(saved, draftOf(), images, []).template).toBe('terraza');
+    expect(buildPreviewSite(saved, draftOf({ template: 'fresca' }), images, []).template).toBe('fresca');
+  });
+
+  it('should round-trip the template through the form payload', () => {
+    const fb = TestBed.inject(NonNullableFormBuilder);
+    const form = createSiteForm(fb);
+    applySettings(form, fb, makeSettings({ template: 'nocturna' }), true);
+    expect(form.controls.template.value).toBe('nocturna');
+    expect(toPayload(form, 3).template).toBe('nocturna');
+    applySettings(form, fb, makeSettings({ template: 'inexistente' }), true);
+    expect(form.controls.template.value).toBe('terraza');
   });
 
   it('should reflect unsaved edits of the draft as the user types', () => {

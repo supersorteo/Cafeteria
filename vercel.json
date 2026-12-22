@@ -4,6 +4,13 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/bar-la-terraza/browser",
   "rewrites": [
+    { "source": "/site-manifest/:slug", "destination": "/api/site-meta?kind=manifest&slug=:slug" },
+    { "source": "/site-icon/:slug", "destination": "/api/site-meta?kind=icon&slug=:slug" },
+    {
+      "source": "/:slug([^/.]+)",
+      "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(facebookexternalhit|facebot|whatsapp|twitterbot|slackbot|telegrambot|linkedinbot|discordbot|pinterest|skypeuripreview|googlebot|bingbot|applebot|embedly|redditbot).*" }],
+      "destination": "/api/site-meta?kind=page&slug=:slug"
+    },
     { "source": "/api/:path*", "destination": "https://cafeteriaback-production-a155.up.railway.app/api/:path*" },
     { "source": "/media/:path*", "destination": "https://cafeteriaback-production-a155.up.railway.app/media/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }

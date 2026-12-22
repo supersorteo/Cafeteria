@@ -1,6 +1,7 @@
 import { AbstractControl, FormArray, FormControl, FormGroup, NonNullableFormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { ImageRef, SiteSettingsDetail, SiteSettingsPayload } from '../../core/site-admin.models';
 import { DEFAULT_BRAND_STYLE } from '../../core/site-branding';
+import { resolveTemplate } from '../../public-site/shared/template-registry';
 import { HEX_COLOR, describeErrors, notBlank, timezoneValidator } from '../../shared/forms';
 
 export const CURRENCIES = [
@@ -52,6 +53,7 @@ export function createSiteForm(fb: NonNullableFormBuilder) {
     whatsappColor: [DEFAULT_BRAND_STYLE.whatsappColor, [Validators.required, Validators.pattern(HEX_COLOR)]],
     marqueeColor: [DEFAULT_BRAND_STYLE.marqueeColor, [Validators.required, Validators.pattern(HEX_COLOR)]],
     fontFamily: [DEFAULT_BRAND_STYLE.fontFamily, [Validators.required]],
+    template: ['terraza' as string, [Validators.required]],
     tagline: ['', Validators.maxLength(160)],
     heroTitle: ['', Validators.maxLength(160)],
     heroDescription: ['', Validators.maxLength(600)],
@@ -111,6 +113,7 @@ export function applySettings(form: SiteForm, fb: NonNullableFormBuilder, settin
     whatsappColor: settings.whatsappColor?.toUpperCase() ?? DEFAULT_BRAND_STYLE.whatsappColor,
     marqueeColor: settings.marqueeColor?.toUpperCase() ?? DEFAULT_BRAND_STYLE.marqueeColor,
     fontFamily: (settings.fontFamily ?? DEFAULT_BRAND_STYLE.fontFamily) as typeof DEFAULT_BRAND_STYLE.fontFamily,
+    template: resolveTemplate(settings.template),
     tagline: settings.tagline ?? '',
     heroTitle: settings.heroTitle ?? '',
     heroDescription: settings.heroDescription ?? '',
@@ -160,6 +163,7 @@ export function toPayload(form: SiteForm, version: number, stored?: Pick<SiteSet
     whatsappColor: blank(value.whatsappColor),
     marqueeColor: blank(value.marqueeColor),
     fontFamily: blank(value.fontFamily),
+    template: value.template,
     tagline: blank(value.tagline),
     heroTitle: blank(value.heroTitle),
     heroDescription: blank(value.heroDescription),

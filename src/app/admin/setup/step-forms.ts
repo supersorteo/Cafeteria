@@ -11,6 +11,7 @@ import { SiteSettingsStore } from './site-settings.store';
 import { SpacesEditor } from './spaces-editor';
 import { BRAND_FONT_OPTIONS } from '../../core/site-branding';
 import { AuthService } from '../../core/auth.service';
+import { TEMPLATES, TEMPLATE_IDS, TemplateId } from '../../public-site/shared/template-registry';
 
 @Directive()
 abstract class StepForm {
@@ -84,6 +85,25 @@ export class StepBasicsForm extends StepForm {
     @if (store.imagesState(); as images) {
       <app-site-images-editor [images]="images" [blocks]="['logo']" [embedded]="true" [readonly]="!store.isOwner()" (saved)="store.onImagesSaved($event)" />
     }
+    <fieldset class="m-0 mt-6 min-w-0 border-0 p-0" [disabled]="form.disabled" data-template-picker>
+      <legend class="text-xs font-bold uppercase tracking-wider text-muted">Diseño de tu página</legend>
+      <div class="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        @for (option of templates; track option.id) {
+          <label class="template-option" [class.is-selected]="form.controls.template.value === option.id">
+            <input type="radio" class="sr-only" name="site-template" [value]="option.id" [checked]="form.controls.template.value === option.id"
+                   [attr.data-template]="option.id" (change)="selectTemplate(option.id)">
+            <span class="template-swatch" aria-hidden="true" [style.background]="option.palette.backgroundColor">
+              <span class="template-swatch-bar" [style.background]="option.palette.primaryColor"></span>
+              <span class="template-swatch-dot" [style.background]="option.palette.accentColor"></span>
+              <span class="template-swatch-line" [style.background]="option.palette.headingColor"></span>
+            </span>
+            <span class="block text-sm font-black">{{ option.label }}</span>
+            <span class="block text-xs font-medium text-muted">{{ option.tagline }}</span>
+          </label>
+        }
+      </div>
+      <p class="mt-2 text-xs font-medium text-muted">Cambia el estilo, los colores y las fuentes de tu página. Tu información se mantiene. Lo ves al instante en la vista previa.</p>
+    </fieldset>
     <div class="brand-preview rounded-ui-lg p-5 mt-6" [style.background]="form.controls.backgroundColor.value" [style.color]="form.controls.paragraphColor.value" [style.fontFamily]="fontFamily()" aria-hidden="true">
       <p class="text-xs font-bold uppercase tracking-widest opacity-90">Vista previa de colores</p>
       <p class="text-2xl font-black leading-tight mt-1" [style.color]="form.controls.businessTitleColor.value">{{ form.controls.name.value || 'Tu negocio' }}</p>
@@ -148,6 +168,7 @@ export class StepBasicsForm extends StepForm {
 })
 export class StepBrandForm extends StepForm {
   private readonly auth = inject(AuthService);
+  protected readonly templates = TEMPLATE_IDS.map(id => TEMPLATES[id]);
   protected readonly brandLocked = computed(() => !this.auth.fullBranding());
   protected readonly fontOptions = BRAND_FONT_OPTIONS;
   protected readonly advancedColors = [
@@ -161,6 +182,16 @@ export class StepBrandForm extends StepForm {
   ] as const;
 
   protected readonly fontFamily = () => this.fontOptions.find(font => font.code === this.form.controls.fontFamily.value)?.family ?? this.fontOptions[0].family;
+
+  protected selectTemplate(id: TemplateId): void {
+    const palette = TEMPLATES[id].palette;
+    this.form.controls.template.setValue(id);
+    this.form.controls.template.markAsDirty();
+    if (!this.store.isOwner()) return;
+    const { primaryColor, accentColor } = palette;
+    this.form.patchValue(this.brandLocked() ? { primaryColor, accentColor } : palette);
+    this.form.markAsDirty();
+  }
 
   protected setColor(name: 'primaryColor' | 'accentColor' | 'businessTitleColor' | 'backgroundColor' | 'footerColor' | 'headingColor' | 'paragraphColor' | 'whatsappColor' | 'marqueeColor', event: Event): void {
     const control = this.form.controls[name];

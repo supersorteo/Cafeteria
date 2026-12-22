@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { ThemeService } from '../../core/theme.service';
 import { SiteData } from '../../core/site.models';
-import { PublicSite } from '../../public-site/public-site';
+import { SiteRenderer } from '../../public-site/site-renderer';
 import { PREVIEW_SELECTORS } from './preview-site';
 import { PreviewMessage, readPreviewMessage } from './preview-protocol';
 import { PreviewTarget } from './setup-steps';
@@ -9,11 +9,11 @@ import { PreviewTarget } from './setup-steps';
 const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [role="button"]';
 
 @Component({
-  imports: [PublicSite],
+  imports: [SiteRenderer],
   selector: 'app-preview-frame',
   template: `
     @if (site(); as data) {
-      <app-public-site [site]="data" [preview]="true" />
+      <app-site-renderer [site]="data" [preview]="true" />
     }
   `,
 })

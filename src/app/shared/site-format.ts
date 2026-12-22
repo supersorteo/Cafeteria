@@ -74,3 +74,23 @@ export function readableOn(hex: string): string {
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return luminance > 0.5 ? '42 20 32' : '255 255 255';
 }
+
+function luminance(rgb: [number, number, number]): number {
+  const [r, g, b] = rgb.map(channel => {
+    const value = channel / 255;
+    return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function bestOn(hex: string, dark: string): string {
+  const rgb = hexToRgb(hex);
+  const darkRgb = hexToRgb(dark);
+  if (!rgb || !darkRgb) {
+    return '255 255 255';
+  }
+  const bg = luminance(rgb);
+  const withWhite = 1.05 / (bg + 0.05);
+  const withDark = (bg + 0.05) / (luminance(darkRgb) + 0.05);
+  return withDark >= withWhite ? darkRgb.join(' ') : '255 255 255';
+}

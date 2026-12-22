@@ -63,6 +63,7 @@ export const routes: Routes = [
       { path: '**', redirectTo: '' },
     ],
   },
+  { path: 'demos', loadComponent: () => import('./public-site/demos.page').then(m => m.DemosPage) },
   { path: 'precios', loadComponent: () => import('./billing/pricing.page').then(m => m.PricingPage) },
   { path: 'comprar/verificar', loadComponent: () => import('./billing/email-link.page').then(m => m.EmailLinkPage) },
   { path: 'comprar', loadComponent: () => import('./billing/buy.page').then(m => m.BuyPage) },

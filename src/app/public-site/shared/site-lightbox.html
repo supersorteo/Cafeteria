@@ -1,0 +1,8 @@
+<app-modal [heading]="current().alt || name()" size="full" (closed)="closed.emit()">
+  <img [src]="current().url" [alt]="current().alt || name()" class="mx-auto max-h-[68vh] w-auto max-w-full rounded-ui-lg object-contain">
+  <div modal-footer class="flex items-center justify-between gap-3">
+    <button type="button" class="btn btn-secondary btn-sm" (click)="step(-1)" aria-label="Imagen anterior">← Anterior</button>
+    <span class="text-sm font-bold text-muted">{{ index() + 1 }} / {{ images().length }}</span>
+    <button type="button" class="btn btn-secondary btn-sm" (click)="step(1)" aria-label="Imagen siguiente">Siguiente →</button>
+  </div>
+</app-modal>

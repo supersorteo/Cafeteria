@@ -43,7 +43,7 @@ import { PlanCards } from '../shared/plan-cards';
             </p>
             <div class="anim-fade-up mt-9 flex flex-col sm:flex-row gap-3" style="--i:3">
               <a routerLink="/precios" class="btn btn-primary btn-lg">Ver planes y precios</a>
-              <a id="homeDemo" routerLink="/la-terraza" [queryParams]="{ ref: 'plataforma' }" class="btn btn-secondary btn-lg">Ver un ejemplo</a>
+              <a id="homeDemo" routerLink="/demos" class="btn btn-secondary btn-lg">Ver diseños de ejemplo</a>
             </div>
             <p class="anim-fade-up mt-5 text-sm font-semibold text-muted" style="--i:4">Planes mensuales · Sin permanencia · Pagas por WhatsApp</p>
           </div>
@@ -133,7 +133,7 @@ import { PlanCards } from '../shared/plan-cards';
           <p class="relative mt-3 text-lg font-medium text-white/80">Elige tu plan y publica tu carta hoy.</p>
           <div class="relative mt-8 flex flex-col sm:flex-row gap-3 justify-center">
             <a routerLink="/precios" class="btn btn-lg bg-white text-[#2A1420] hover:shadow-lift">Ver planes y precios</a>
-            <a routerLink="/la-terraza" [queryParams]="{ ref: 'plataforma' }" class="btn btn-lg border-white/40 text-white hover:bg-white/10">Ver un ejemplo</a>
+            <a routerLink="/demos" class="btn btn-lg border-white/40 text-white hover:bg-white/10">Ver diseños de ejemplo</a>
           </div>
         </div>
       </section>

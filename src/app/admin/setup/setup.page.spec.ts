@@ -295,6 +295,17 @@ describe('SetupPage (asistente)', () => {
       expect(title()).toBe('2. Tu marca');
     });
 
+    it('should let the owner pick a template and keep the choice in the form', async () => {
+      await start(makeSettings(), '/admin/setup?paso=brand');
+      const options = root().querySelectorAll<HTMLInputElement>('[data-template-picker] input[type=radio]');
+      expect(Array.from(options).map(o => o.dataset['template'])).toEqual(['terraza', 'nocturna', 'fresca', 'editorial']);
+      expect(options[0].checked).toBe(true);
+      options[2].click();
+      await ui();
+      expect(root().querySelector<HTMLInputElement>('[data-template="fresca"]')?.checked).toBe(true);
+      expect(root().querySelector<HTMLInputElement>('#s-primary')?.value).toBe('#2340E0');
+    });
+
     it('should upload the logo and save it before moving on', async () => {
       await start(makeSettings(), '/admin/setup?paso=brand');
       const input = root().querySelector('#img-logo') as HTMLInputElement;

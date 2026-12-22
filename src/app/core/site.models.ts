@@ -75,4 +75,5 @@ export interface SiteData {
   categories: SiteCategory[];
   reservationsEnabled: boolean;
   coupons?: SiteCoupon[];
+  template?: string | null;
 }

@@ -31,7 +31,7 @@ describe('routes', () => {
     const root = harness.routeNativeElement as HTMLElement;
     expect(root.querySelector('#homePlans')?.getAttribute('href')).toBe('/precios');
     expect(root.querySelector('#homeLogin')?.getAttribute('href')).toBe('/auth/login');
-    expect(root.querySelector('#homeDemo')?.getAttribute('href')).toBe('/la-terraza?ref=plataforma');
+    expect(root.querySelector('#homeDemo')?.getAttribute('href')).toBe('/demos');
   });
 
   it('should load any business by its slug', async () => {

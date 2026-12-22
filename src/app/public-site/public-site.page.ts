@@ -12,7 +12,9 @@ import { SiteData } from '../core/site.models';
 import { NotFound } from '../not-found/not-found';
 import { ReturnBar, ReturnMode } from '../shared/ui/return-bar';
 import { StatusScreen } from '../shared/ui/status-screen';
-import { PublicSite } from './public-site';
+import { SiteRenderer } from './site-renderer';
+import { resolvePalette, resolveTemplate } from './shared/template-registry';
+import { monogramIcon, monogramPng } from '../shared/ui/monogram';
 
 type State =
   | { kind: 'loading' }
@@ -22,12 +24,12 @@ type State =
   | { kind: 'ready'; site: SiteData };
 
 @Component({
-  imports: [PublicSite, NotFound, StatusScreen, ReturnBar, RouterLink],
+  imports: [SiteRenderer, NotFound, StatusScreen, ReturnBar, RouterLink],
   selector: 'app-public-site-page',
   template: `
     @switch (status()) {
       @case ('ready') {
-        <app-public-site [site]="site()!" [table]="table()" />
+        <app-site-renderer [site]="site()!" [table]="table()" />
       }
       @case ('not-found') {
         @if (barMode() === 'panel') {
@@ -77,6 +79,8 @@ export class PublicSitePage {
   private readonly attempt = signal(0);
   private tenantIcon: HTMLLinkElement | null = null;
   private replacedIcons: Element[] = [];
+  private identityNodes: Element[] = [];
+  private identityRemoved: Element[] = [];
 
   private readonly state = toSignal(
     combineLatest([
@@ -131,7 +135,10 @@ export class PublicSitePage {
     const theme = inject(ThemeService);
     theme.setSurface('public');
     inject(DestroyRef).onDestroy(() => theme.setSurface('platform'));
-    inject(DestroyRef).onDestroy(() => this.applyIcon(null));
+    inject(DestroyRef).onDestroy(() => {
+      this.applyIcon(null);
+      this.applyIdentity(null, '', '');
+    });
     effect(() => {
       if (this.ref() === 'panel') {
         void this.auth.ensureInitialized();
@@ -139,9 +146,17 @@ export class PublicSitePage {
     });
     effect(() => {
       const state = this.state();
-      this.applyIcon(state.kind === 'ready' ? state.site.logoUrl : null);
       if (state.kind === 'ready') {
-        this.title.setTitle(`${state.site.name} — Reservas por WhatsApp`);
+        const { site } = state;
+        const color = resolvePalette(resolveTemplate(site.template), site.theme).primaryColor;
+        this.applyIcon(site.logoUrl ?? monogramIcon(site.name, color));
+        this.applyIdentity(site.slug, site.name, color, site.logoUrl);
+      } else {
+        this.applyIcon(null);
+        this.applyIdentity(null, '', '');
+      }
+      if (state.kind === 'ready') {
+        this.title.setTitle(state.site.name);
         this.meta.updateTag({ name: 'description', content: state.site.hero.description ?? state.site.name });
       } else if (state.kind === 'not-found') {
         this.title.setTitle('Sitio no encontrado');
@@ -167,6 +182,30 @@ export class PublicSitePage {
     link.href = url;
     head.appendChild(link);
     this.tenantIcon = link;
+  }
+
+  private applyIdentity(slug: string | null, name: string, color: string, logoUrl: string | null = null): void {
+    const head = this.doc.head;
+    this.identityNodes.forEach(node => node.remove());
+    this.identityNodes = [];
+    this.identityRemoved.forEach(node => head.appendChild(node));
+    this.identityRemoved = [];
+    if (!slug) {
+      return;
+    }
+    this.identityRemoved = Array.from(head.querySelectorAll('link[rel="apple-touch-icon"], link[rel="manifest"], meta[name="theme-color"]'));
+    this.identityRemoved.forEach(node => node.remove());
+    const add = (tag: 'link' | 'meta', attrs: Record<string, string>): void => {
+      const node = this.doc.createElement(tag);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+      head.appendChild(node);
+      this.identityNodes.push(node);
+    };
+    add('link', { rel: 'manifest', href: `/site-manifest/${encodeURIComponent(slug)}` });
+    add('meta', { name: 'theme-color', content: color });
+    add('meta', { name: 'apple-mobile-web-app-title', content: name });
+    add('meta', { name: 'application-name', content: name });
+    add('link', { rel: 'apple-touch-icon', href: logoUrl ?? monogramPng(name, color) });
   }
 
   protected reload(): void {

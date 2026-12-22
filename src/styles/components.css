@@ -418,3 +418,12 @@ app-dashboard-page, app-menu-page, app-site-page, app-setup-page{ display:block;
   .table-qr-sheet{ position:absolute; inset:0 auto auto 0; width:100%; margin:0 !important; display:grid !important; grid-template-columns:repeat(3, 1fr) !important; gap:10mm !important; }
   .table-qr-card{ break-inside:avoid; border:1px dashed #999 !important; }
 }
+
+.template-option{ display:flex; flex-direction:column; gap:.35rem; padding:.6rem; border-radius:var(--r-md); border:1.5px solid rgb(var(--line)); background:rgb(var(--surface)); cursor:pointer; transition:border-color .15s, box-shadow .15s; }
+.template-option:hover{ border-color:rgb(var(--text) / .45); }
+.template-option.is-selected{ border-color:rgb(var(--text)); box-shadow:0 0 0 2px rgb(var(--text) / .18); }
+.template-option:has(input:focus-visible){ outline:2px solid rgb(var(--text)); outline-offset:2px; }
+.template-swatch{ position:relative; display:block; height:4.5rem; border-radius:var(--r-sm, .5rem); overflow:hidden; border:1px solid rgb(0 0 0 / .08); }
+.template-swatch-bar{ position:absolute; left:.5rem; bottom:.5rem; width:42%; height:.7rem; border-radius:999px; }
+.template-swatch-dot{ position:absolute; right:.55rem; top:.5rem; width:1.6rem; height:1.6rem; border-radius:50%; }
+.template-swatch-line{ position:absolute; left:.5rem; top:.6rem; width:55%; height:.9rem; border-radius:.2rem; opacity:.85; }
